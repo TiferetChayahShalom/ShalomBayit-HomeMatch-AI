@@ -47,52 +47,52 @@ export default function PhilippinesPage() {
                     <div className="mt-8 space-y-10 text-left">
 
                         {["Pre-Selling", "Ready for Occupancy"].map((status) => (
-  <div key={status} className="col-span-full">
+                            <div key={status} className="col-span-full">
 
-    <h3 className="mb-6 text-2xl font-bold">
-      {status} Projects
-    </h3>
+                                <h3 className="mb-6 text-2xl font-bold">
+                                    {status} Projects
+                                </h3>
 
-    <div className="flex flex-col gap-6 md:flex-row">
+                                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 whitespace-normal">
 
-      {properties
-        .filter((property) => property.status === status)
-        .map((property) => (
-          <div
-            key={property.id}
-            className="flex-1 min-w-0 rounded-xl bg-[#F8F5ED] p-6"
-          >
-            <Image
-              src={property.image}
-              alt={property.name}
-              width={800}
-              height={500}
-              className="mb-4 h-56 w-full rounded-lg object-cover"
-            />
+                                    {properties
+                                        .filter((property) => property.status === status)
+                                        .map((property) => (
+                                            <div
+                                                key={property.id}
+                                                className="flex flex-col w-full min-w-0 rounded-xl bg-[#F8F5ED] p-6 text-left"
+                                            >
+                                                <Image
+                                                    src={property.image}
+                                                    alt={property.name}
+                                                    width={800}
+                                                    height={500}
+                                                    className="mb-4 h-56 w-full rounded-lg object-cover"
+                                                />
 
-            <h4 className="text-xl font-bold">
-              {property.name}
-            </h4>
+                                                <h4 className="text-xl font-bold">
+                                                    {property.name}
+                                                </h4>
 
-            <p>{property.location}</p>
+                                                <p>{property.location}</p>
 
-            <p className="mt-3">
-              {property.developer}
-            </p>
+                                                <p className="mt-3">
+                                                    {property.developer}
+                                                </p>
 
-            <Link
-              href={property.href}
-              className="mt-4 inline-block rounded-lg bg-[#D6B77C] px-5 py-3 font-bold text-[#102B29]"
-            >
-              View Project Details
-            </Link>
+                                                <Link
+                                                    href={property.href}
+                                                    className="mt-4 inline-block rounded-lg bg-[#D6B77C] px-5 py-3 font-bold text-[#102B29]"
+                                                >
+                                                    View Project Details
+                                                </Link>
 
-          </div>
-        ))}
+                                            </div>
+                                        ))}
 
-    </div>
-  </div>
-))}
+                                </div>
+                            </div>
+                        ))}
 
                         <p className="text-sm">
                             Unit availability is subject to confirmation.
