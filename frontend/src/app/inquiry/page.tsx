@@ -1,12 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { properties } from "../../data/properties";
 
 export default function InquiryPage() {
   const [country, setCountry] = useState("Philippines");
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  const selectedCountry = params.get("country");
+
+  if (
+    selectedCountry === "Israel" ||
+    selectedCountry === "Philippines"
+  ) {
+    setCountry(selectedCountry);
+  }
+}, []);
   const [propertyName, setPropertyName] = useState("");
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState("");

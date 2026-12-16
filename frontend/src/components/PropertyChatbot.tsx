@@ -128,7 +128,7 @@ Welcome to ShalomBayit HomeMatch AI! How can I help you find a property in{" "}
 )}
 {index % 2 !== 0 && (
   <a
-    href="/inquiry"
+    href={`/inquiry?country=${encodeURIComponent(country)}`}
     className="mt-3 block rounded-lg bg-[#D6B77C] p-2 text-center font-bold text-[#102B29]"
   >
     Contact Agent
