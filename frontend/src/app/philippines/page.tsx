@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { properties } from "../../data/properties";
-
+import PropertyChatbot from "../../components/PropertyChatbot";
 export default function PhilippinesPage() {
     return (
         <main className="min-h-screen bg-[#F8F5ED] text-[#102B29]">
@@ -106,6 +106,7 @@ export default function PhilippinesPage() {
             <footer className="bg-[#102B29] p-6 text-center text-[#D6B77C]">
                 © 2026 ShalomBayit HomeMatch AI
             </footer>
+            <PropertyChatbot country="Philippines" />
         </main>
     );
 }
