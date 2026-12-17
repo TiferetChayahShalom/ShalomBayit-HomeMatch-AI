@@ -241,17 +241,28 @@ async function saveFollowUpDate(
   Reset Filters
 </button>
 </div>
-    <div className="dashboard-stats" style={{ clear: "both" }}>
+    <div
+  className="stats-grid"
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+    gap: "10px",
+    width: "100%",
+    marginBottom: "24px",
+    clear: "both",
+  }}
+>
 
   {[
-    { label: "Total Inquiries", count: inquiries.length },
-    { label: "New", count: inquiries.filter(i => i.status === "New").length },
-    { label: "Contacted", count: inquiries.filter(i => i.status === "Contacted").length },
-    { label: "Follow-up", count: inquiries.filter(i => i.status === "Follow-up").length },
-    { label: "Closed", count: inquiries.filter(i => i.status === "Closed").length },
-  ].map((item) => (
+    { label: "Total Inquiries", count: filteredInquiries.length },
+{ label: "New", count: filteredInquiries.filter(i => i.status === "New").length },
+{ label: "Contacted", count: filteredInquiries.filter(i => i.status === "Contacted").length },
+{ label: "Follow-up", count: filteredInquiries.filter(i => i.status === "Follow-up").length },
+{ label: "Closed", count: filteredInquiries.filter(i => i.status === "Closed").length },
+  ].map((item, index) => (
     <div
       key={item.label}
+      style={{ gridColumn: index + 1, gridRow: 1 }}
       className="rounded-xl bg-white p-6 text-center shadow"
     >
       <p className="text-sm font-semibold">{item.label}</p>

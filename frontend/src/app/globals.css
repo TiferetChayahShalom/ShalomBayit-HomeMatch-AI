@@ -120,3 +120,8 @@ margin: 0 !important;
 padding: 10px 16px !important;
 white-space: nowrap !important;
 }
+.stats-grid::before,
+.stats-grid::after {
+  content: none !important;
+  display: none !important;
+}
