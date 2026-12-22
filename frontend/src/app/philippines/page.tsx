@@ -1,8 +1,37 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { properties } from "../../data/properties";
 import PropertyChatbot from "../../components/PropertyChatbot";
+import { useEffect, useState } from "react";
+import { supabaseBrowser } from "../../lib/supabase-browser";
+
 export default function PhilippinesPage() {
+    const [databaseProperties, setDatabaseProperties] = useState<any[]>([]);
+    const allProperties = [
+        ...properties,
+        ...databaseProperties,
+    ];
+
+    useEffect(() => {
+        async function loadProperties() {
+            const { data, error } = await supabaseBrowser
+                .from("properties")
+                .select("*")
+                .eq("country", "Philippines")
+                .eq("status", "Approved");
+
+            if (error) {
+                console.error("Error loading Philippines properties:", error);
+                return;
+            }
+
+            setDatabaseProperties(data || []);
+        }
+
+        loadProperties();
+    }, []);
     return (
         <main className="min-h-screen bg-[#F8F5ED] text-[#102B29]">
             <header className="bg-[#102B29] p-6 text-[#D6B77C]">
@@ -55,8 +84,10 @@ export default function PhilippinesPage() {
 
                                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 whitespace-normal">
 
-                                    {properties
-                                        .filter((property) => property.status === status)
+                                    {allProperties
+                                        .filter((property) =>
+                                        (property.availability_status || property.status) === status
+                    )
                                         .map((property) => (
                                             <div
                                                 key={property.id}
@@ -81,7 +112,7 @@ export default function PhilippinesPage() {
                                                 </p>
 
                                                 <Link
-                                                    href={property.href}
+                                                    href={property.href || "/inquiry"}
                                                     className="mt-4 inline-block rounded-lg bg-[#D6B77C] px-5 py-3 font-bold text-[#102B29]"
                                                 >
                                                     View Project Details
