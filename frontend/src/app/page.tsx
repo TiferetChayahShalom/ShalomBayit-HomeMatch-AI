@@ -16,19 +16,20 @@ export default function Home() {
 				</p>
 
 				<div className="mt-12 flex flex-wrap justify-center gap-6">
-					<a
-						href="/philippines"
-						className="rounded-lg bg-[#102B29] px-8 py-4 text-white"
-					>
-						🇵🇭 Explore Philippines
-					</a>
-					<a
-						href="/israel"
-						className="rounded-lg bg-[#D6B77C] px-8 py-4 text-[#102B29]"
-					>
-						🇮🇱 Explore Israel
-					</a>
-				</div>
+  <a
+    href="/philippines"
+    className="rounded-lg bg-[#102B29] px-8 py-4 text-white"
+  >
+    :flag-ph: Explore Philippines
+  </a>
+
+  <a
+    href="/israel"
+    className="rounded-lg bg-[#D6B77C] px-8 py-4 text-[#102B29]"
+  >
+    :flag-il: Explore Israel
+  </a>
+</div>
 			</section>
 
 			<section className="grid gap-8 px-8 pb-16 md:grid-cols-2">
