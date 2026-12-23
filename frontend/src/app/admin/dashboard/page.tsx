@@ -1028,7 +1028,7 @@ async function updatePropertyStatus(
       </p>
     </header>
 
-    <div className="mx-auto flex max-w-6xl flex-wrap justify-end gap-3 px-6 pt-6">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-5 sm:flex sm:flex-wrap sm:justify-end sm:px-6 sm:pt-6">
   <button
     type="button"
     onClick={exportInquiriesToCSV}
@@ -1040,21 +1040,21 @@ async function updatePropertyStatus(
   <button
     type="button"
     onClick={downloadInquiriesPDF}
-    className="rounded-lg bg-[#102B29] px-5 py-3 font-bold text-white shadow hover:opacity-90"
+   className="w-full rounded-lg bg-[#102B29] px-4 py-3 text-sm font-bold text-white shadow hover:opacity-90 sm:w-auto sm:px-5 sm:text-base"
   >
-    Download PDF
+    Download PDF
   </button>
 
   <button
     type="button"
     onClick={handleLogout}
-    className="rounded-lg bg-[#D6B77C] px-5 py-3 font-bold text-[#102B29] shadow hover:opacity-90"
+    className="w-full rounded-lg bg-[#D6B77C] px-4 py-3 text-sm font-bold text-[#102B29] shadow hover:opacity-90 sm:w-auto sm:px-5 sm:text-base"
   >
     Logout
   </button>
 </div>
 
-    <section className="mx-auto max-w-6xl p-6">
+    <section className="mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden p-4 sm:p-6">
   {/* PROPERTY APPROVAL - ADMIN ONLY */}
 {userRole === "admin" && (
   <div className="mb-8 rounded-2xl bg-white p-6 shadow-md">
@@ -1258,7 +1258,7 @@ async function updatePropertyStatus(
         </button>
       </div>
 {/* PROPERTY LISTING UPLOAD */}
-<div className="mb-8 rounded-2xl bg-white p-6 shadow">
+<div className="mb-8 min-w-0 max-w-full rounded-2xl bg-white p-4 shadow sm:p-6">
   <h2 className="mb-2 text-xl font-bold text-[#102B29]">
     Upload Property Listings
   </h2>
@@ -1312,7 +1312,7 @@ if (pdfFile) {
 }
 
 }}
-    className="block w-full rounded-lg border border-gray-300 p-3"
+    className="block w-full min-w-0 max-w-full box-border rounded-lg border border-gray-300 p-2 text-sm sm:p-3 sm:text-base"
   />
 
   {listingFiles.length > 0 && (
@@ -1495,12 +1495,7 @@ if (pdfFile) {
   )}
 </div>
       {/* Inquiry Statistics */}
-      <div
-  className="mb-6 grid gap-3"
-  style={{
-    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-  }}
->
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[
           {
             label: "Total Inquiries",
@@ -1535,16 +1530,16 @@ if (pdfFile) {
             key={item.label}
             className="min-w-0 rounded-xl bg-white p-3 text-center shadow"
           >
-            <p className="text-sm font-semibold">
+            <p className="break-words text-xs font-semibold leading-tight sm:text-sm">
               {item.label}
             </p>
 
-            <h3 className="mt-2 text-3xl font-bold text-[#102B29]">
+            <h3 className="mt-2 text-2xl font-bold text-[#102B29] sm:text-3xl">
               {item.count}
             </h3>
           </div>
         ))}
-      </div>
+      </div> 
 
 
       {/* Loading and Empty States */}
