@@ -17,13 +17,13 @@ export default function Home() {
 
 				<div className="mt-12 flex flex-wrap justify-center gap-6">
 					<a
-						href="#philippines"
+						href="/philippines"
 						className="rounded-lg bg-[#102B29] px-8 py-4 text-white"
 					>
 						🇵🇭 Explore Philippines
 					</a>
 					<a
-						href="#israel"
+						href="/israel"
 						className="rounded-lg bg-[#D6B77C] px-8 py-4 text-[#102B29]"
 					>
 						🇮🇱 Explore Israel

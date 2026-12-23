@@ -54,14 +54,18 @@ export default function IsraelPage() {
               key={property.id}
               className="rounded-xl bg-white p-6 shadow-md"
             >
-            <img
-            src={property.image}
-            alt={property.name}
-            className="mb-4 h-56 w-full rounded-xl object-cover"
-            />
-              <p className="text-sm font-semibold text-[#A8874A]">
-                {property.status}
-              </p>
+            {property.image ? (
+  <img
+    src={property.image}
+    alt={property.name}
+    className="mb-4 h-56 w-full rounded-xl object-cover"
+  />
+) : (
+  <div className="mb-4 flex h-56 w-full items-center justify-center rounded-xl bg-[#EDE9DF] text-[#102B29]">
+    No image available
+  </div>
+)}
+              
 
               <h2 className="mt-2 text-xl font-bold">
                 {property.name}

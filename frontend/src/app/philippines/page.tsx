@@ -94,7 +94,7 @@ export default function PhilippinesPage() {
                                                 className="flex flex-col w-full min-w-0 rounded-xl bg-[#F8F5ED] p-6 text-left"
                                             >
                                                 <Image
-                                                    src={property.image}
+                                                    src={property.image || "/images/property-placeholder.webp"}
                                                     alt={property.name}
                                                     width={800}
                                                     height={500}

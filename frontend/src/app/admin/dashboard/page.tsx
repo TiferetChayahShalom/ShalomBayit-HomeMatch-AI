@@ -15,6 +15,7 @@ type Inquiry = {
   property_name: string;
   message: string;
   status: string;
+  assigned_to: string | null;
   agent_notes: string | null;
   follow_up_date: string | null;
   created_at: string | null;
@@ -40,6 +41,9 @@ export default function AdminDashboard(){
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState("");
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [agents, setAgents] = useState<
+  { id: string; email: string }[]
+>([]);
   const [properties, setProperties] = useState<Property[]>([]);
 const [propertyLoading, setPropertyLoading] = useState(false);
 const [propertyFeedback, setPropertyFeedback] = useState("");
@@ -60,6 +64,7 @@ const [propertyAvailability, setPropertyAvailability] = useState("Pre-Selling");
 const [propertyDescription, setPropertyDescription] = useState("");
 const [propertyImage, setPropertyImage] = useState<File | null>(null);
 const [savingProperty, setSavingProperty] = useState(false);
+
 //SAVE PROPERTY TO SUPABASE
 async function saveProperty() {
   if (!propertyName.trim()) {
@@ -188,6 +193,18 @@ async function saveProperty() {
     setPropertyDescription("");
     setPropertyImage(null);
 
+//Reset uploaded property documents and previews
+setListingFiles([]);
+setPreviewRows([]);
+
+const fileInput = document.getElementById(
+  "listing-files"
+) as HTMLInputElement | null;
+
+if (fileInput) {
+  fileInput.value = "";
+}
+
   } catch (error: unknown) {
     console.error("Save property error details:", error);
 
@@ -254,13 +271,19 @@ const [salesQuestion, setSalesQuestion] = useState("");
 
     return matchesStatus && matchesSearch && matchesCountry;
   });
+//Excel File Preview
 async function previewExcelFile(file: File) {
   try {
     const rows = await readSheet(file);
+    const formattedRows = rows as unknown[][];
 
-    setPreviewRows(rows as unknown[][]);
+    setPreviewRows(formattedRows);
+    autoFillPropertyForm(formattedRows);
+
     setUploadError("");
-    setUploadFeedback("Excel file read successfully. Review the data before uploading.");
+    setUploadFeedback(
+      "Excel file read successfully. Review the data before uploading."
+    );
   } catch (error) {
     console.error("Excel preview error:", error);
     setUploadError("Unable to read this Excel file.");
@@ -273,40 +296,75 @@ function previewCSVFile(file: File) {
   Papa.parse(file, {
     skipEmptyLines: true,
     complete: (results) => {
-      setPreviewRows(results.data as unknown[][]);
+      const rows = results.data as unknown[][];
+
+      setPreviewRows(rows);
+      autoFillPropertyForm(rows);
+
       setUploadError("");
       setUploadFeedback(
         "CSV file read successfully. Review the data before uploading."
       );
     },
     error: (error) => {
+      console.error("CSV preview error:", error);
       setUploadError("Unable to read CSV file: " + error.message);
       setPreviewRows([]);
     },
-  });
+  });
 }
-
   //TXT FILE PREVIEW
   async function previewTXTFile(file: File) {
-    try {
-      const text = await file.text();
+  try {
+    const text = await file.text();
 
-      const rows = text
-        .split(/\r?\n/)
-        .filter((line) => line.trim() !== "")
-        .map((line) => line.split("\t"));
+    const rows = text
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== "")
+      .map((line) => {
+        const separator = Math.max(
+          line.indexOf(":"),
+          line.indexOf("：")
+        );
 
-      setPreviewRows(rows);
-      setUploadError("");
-      setUploadFeedback(
-        "TXT file read successfully. Review the data before uploading."
-      );
-    } catch (error) {
-      setUploadError("Unable to read TXT file.");
-      setPreviewRows([]);
-    }
+        if (separator === -1) return [];
+
+        return [
+          line.slice(0, separator).trim(),
+          line.slice(separator + 1).trim(),
+        ];
+      })
+      .filter(
+        (row) =>
+          row.length === 2 &&
+          row[0] !== "" &&
+          row[1] !== ""
+      );
+
+    if (rows.length === 0) {
+      throw new Error("No property data found in TXT file.");
+    }
+
+    console.log("TXT extracted rows:", rows);
+
+setPreviewRows(rows);
+autoFillPropertyForm(rows);
+
+    setUploadError("");
+    setUploadFeedback(
+      "TXT file read successfully. Review the data before uploading."
+    );
+  } catch (error) {
+    console.error("TXT preview error:", error);
+    setUploadError(
+      error instanceof Error
+        ? error.message
+        : "Unable to read this TXT file."
+    );
+    setPreviewRows([]);
   }
-
+}
 //PDF FILE PREVIEW
 async function previewPDFFile(file: File) {
   try {
@@ -329,6 +387,39 @@ async function previewPDFFile(file: File) {
       .map((line: string) => [line]);
 
     setPreviewRows(rows);
+const getValue = (label: string) => {
+  const pattern = new RegExp(
+    `${label}\\s*:\\s*([\\s\\S]*?)(?=\\s*(?:Property Name|Developer|Country|Location|Property Type|Listing Status|Description)\\s*:|$)`,
+    "i"
+  );
+
+  return result.text.match(pattern)?.[1]?.trim() || "";
+};
+
+const name = getValue("Property Name");
+const developer = getValue("Developer");
+const country = getValue("Country");
+const location = getValue("Location");
+const type = getValue("Property Type");
+const status = getValue("Listing Status");
+const description = getValue("Description");
+
+if (name) setPropertyName(name);
+if (developer) setPropertyDeveloper(developer);
+if (country === "Philippines" || country === "Israel") {
+  setPropertyCountry(country);
+}
+if (location) setPropertyLocation(location);
+if (type) setPropertyType(type);
+
+if (
+  status === "Pre-Selling" ||
+  status === "Ready for Occupancy"
+) {
+  setPropertyAvailability(status);
+}
+
+if (description) setPropertyDescription(description);
     setUploadError("");
     setUploadFeedback(
       "PDF file read successfully. Review the extracted text before uploading."
@@ -340,6 +431,81 @@ async function previewPDFFile(file: File) {
   }
 }
 
+function autoFillPropertyForm(rows: unknown[][]) {
+  const values: Record<string, string> = {};
+
+  const normalize = (text: string) =>
+    text.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // Format 1: Table with column headings and one property row
+  const isTableFormat =
+  rows.length >= 2 &&
+  ["propertyname", "developer", "country"].every(
+    (header) =>
+      rows[0].some(
+        (cell) => normalize(String(cell ?? "")) === header
+      )
+  );
+
+if (isTableFormat) {
+    const headers = rows[0];
+    const property = rows[1];
+
+    headers.forEach((header, index) => {
+      const key = normalize(String(header ?? ""));
+      const value = String(property[index] ?? "").trim();
+
+      if (key && value) {
+        values[key] = value;
+      }
+    });
+  } else {
+    // Format 2: Two-column label/value data
+    rows.forEach((row) => {
+      const label = String(row[0] ?? "").trim();
+      const value = String(row[1] ?? "").trim();
+
+      if (label && value) {
+        values[normalize(label)] = value;
+      }
+    });
+  }
+
+  const getValue = (...labels: string[]) => {
+    for (const label of labels) {
+      const value = values[normalize(label)];
+      if (value) return value;
+    }
+    return "";
+  };
+
+  const name = getValue("Property Name");
+  const developer = getValue("Developer");
+  const country = getValue("Country");
+  const location = getValue("Location");
+  const type = getValue("Property Type");
+  const status = getValue("Availability Status", "Listing Status");
+  const description = getValue("Description");
+
+  if (name) setPropertyName(name);
+  if (developer) setPropertyDeveloper(developer);
+
+  if (country === "Philippines" || country === "Israel") {
+    setPropertyCountry(country);
+  }
+
+  if (location) setPropertyLocation(location);
+  if (type) setPropertyType(type);
+
+  if (
+    status === "Pre-Selling" ||
+    status === "Ready for Occupancy"
+  ) {
+    setPropertyAvailability(status);
+  }
+
+  if (description) setPropertyDescription(description);
+}
   // EXPORT INQUIRIES TO CSV
   const exportInquiriesToCSV = () => {
     const headers = [
@@ -550,26 +716,57 @@ setUserRole(roleData.role);
         }
 
         setInquiries((data || []) as Inquiry[]);
-//LOAD PROPERTIES FOR ADMIN APPROVAL
-if (roleData.role === "admin") {
-  setPropertyLoading(true);
 
-  const { data: propertyData, error: propertyError } =
-    await supabaseBrowser
-      .from("properties")
-      .select("*")
-      .order("created_at", { ascending: false });
+        // LOAD AGENTS FOR ADMIN APPROVAL
+        if (roleData.role === "admin") {
+          const {
+            data: { session },
+          } = await supabaseBrowser.auth.getSession();
 
-  if (propertyError) {
-    setPropertyFeedback(
-      "Unable to load properties: " + propertyError.message
-    );
-  } else {
-    setProperties((propertyData || []) as Property[]);
-  }
+          if (session) {
+            const response = await fetch("/api/admin/agents", {
+              headers: {
+                Authorization: `Bearer ${session.access_token}`,
+              },
+            });
 
-  setPropertyLoading(false);
-}
+            const responseText = await response.text();
+
+            let result;
+
+            try {
+              result = JSON.parse(responseText);
+            } catch {
+              console.error("Agents API returned:", responseText);
+setFeedback("Unable to load agents. The API returned an invalid response.");
+              return;
+            }
+
+            if (!response.ok) {
+              setFeedback(result.error || "Unable to load agents.");
+            } else {
+              setAgents(result.agents || []);
+            }
+          }
+        }
+
+        setPropertyLoading(true);
+
+        const { data: propertyData, error: propertyError } =
+          await supabaseBrowser
+            .from("properties")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (propertyError) {
+          setPropertyFeedback(
+            "Unable to load properties: " + propertyError.message
+          );
+        } else {
+          setProperties((propertyData || []) as Property[]);
+        }
+
+        setPropertyLoading(false);
       } catch (error) {
         console.error("Loading inquiries failed:", error);
         setFeedback("Something went wrong while loading inquiries.");
@@ -605,6 +802,46 @@ if (roleData.role === "admin") {
       )
     );
   }
+// ASSIGN INQUIRY TO AGENT
+async function assignInquiry(
+  inquiryId: string,
+  agentId: string
+) {
+  setFeedback("");
+
+  const { data, error } = await supabaseBrowser
+    .from("inquiries")
+    .update({
+      assigned_to: agentId || null,
+    })
+    .eq("id", inquiryId)
+    .select("id, assigned_to")
+    .single();
+
+  if (error || !data) {
+    console.error("Assign inquiry error:", error, data);
+
+    setFeedback(
+      "Unable to assign agent: " +
+      (error?.message || "Unknown error")
+    );
+    return;
+  }
+
+  setInquiries((previous) =>
+    previous.map((inquiry) =>
+      inquiry.id === inquiryId
+        ? {
+            ...inquiry,
+            assigned_to: data.assigned_to,
+          }
+        : inquiry
+    )
+  );
+
+  setFeedback("Agent assignment saved successfully!");
+}
+
 //APPROVE OR REJECT PROPERTY
 async function updatePropertyStatus(
   id: string,
@@ -1032,8 +1269,9 @@ async function updatePropertyStatus(
   </p>
 
   <input
-    type="file"
-    multiple
+  id="listing-files"
+  type="file"
+  multiple
     accept=".xlsx,.csv,.txt,.pdf,.jpg,.jpeg,.png,.webp"
     onChange={async (e) => {
   const files = Array.from(e.target.files || []);
@@ -1231,7 +1469,17 @@ if (pdfFile) {
   </div>
 )}
   </div>
+{uploadError && (
+  <p className="mt-3 rounded-lg bg-red-100 p-3 text-red-700">
+    {uploadError}
+  </p>
+)}
 
+{uploadFeedback && (
+  <p className="mt-3 rounded-lg bg-green-100 p-3 text-green-800">
+    {uploadFeedback}
+  </p>
+)}
   <button
     type="button"
     onClick={saveProperty}
@@ -1297,6 +1545,7 @@ if (pdfFile) {
           </div>
         ))}
       </div>
+
 
       {/* Loading and Empty States */}
       {loading && (
@@ -1419,54 +1668,75 @@ if (pdfFile) {
                   </button>
                 </form>
 
-                {/* Follow-up Date */}
-                <div className="mt-4">
-                  <label className="mb-2 block font-bold">
-                    Follow-up Date:
-                  </label>
+                {/* Follow-up Date, Status and Assign Agent */}
+<div className="mt-4 flex flex-wrap items-end gap-3">
 
-                  <input
-                    type="date"
-                    value={inquiry.follow_up_date
-                      ? String(inquiry.follow_up_date).slice(0, 10)
-                      : ""}
-                    onChange={(e) =>
-                      saveFollowUpDate(
-                        inquiry.id,
-                        e.target.value
-                      )
-                    }
-                    className="rounded-lg border bg-white p-2"
-                  />
-                </div>
+  {/* Follow-up Date */}
+  <div className="flex-1 min-w-[150px]">
+    <label className="mb-2 block text-sm font-bold">
+      Follow-up Date:
+    </label>
+    <input
+      type="date"
+      value={
+        inquiry.follow_up_date
+          ? String(inquiry.follow_up_date).slice(0, 10)
+          : ""
+      }
+      onChange={(e) =>
+        saveFollowUpDate(inquiry.id, e.target.value)
+      }
+      className="w-full rounded-lg border bg-white p-2 text-sm"
+    />
+  </div>
 
-                {/* Inquiry Status */}
-                <div className="mt-4">
-                  <label className="mr-3 font-bold">
-                    Status:
-                  </label>
+  {/* Inquiry Status */}
+  <div className="flex-1 min-w-[120px]">
+    <label className="mb-2 block text-sm font-bold">
+      Status:
+    </label>
+    <select
+      value={inquiry.status || "New"}
+      onChange={(e) =>
+        updateStatus(inquiry.id, e.target.value)
+      }
+      className="w-full rounded-lg border bg-white p-2 text-sm"
+    >
+      <option value="New">New</option>
+      <option value="Contacted">Contacted</option>
+      <option value="Follow-up">Follow-up</option>
+      <option value="Closed">Closed</option>
+    </select>
+  </div>
 
-                  <select
-                    value={inquiry.status || "New"}
-                    onChange={(e) =>
-                      updateStatus(
-                        inquiry.id,
-                        e.target.value
-                      )
-                    }
-                    className="rounded-lg border p-2"
-                  >
-                    <option value="New">New</option>
-                    <option value="Contacted">Contacted</option>
-                    <option value="Follow-up">Follow-up</option>
-                    <option value="Closed">Closed</option>
-                  </select>
-                </div>
+  {/* Assign Agent - Admin Only */}
+  {userRole === "admin" && (
+    <div className="flex-1 min-w-[150px]">
+      <label className="mb-2 block text-sm font-bold">
+        Assigned Agent:
+      </label>
+      <select
+        value={inquiry.assigned_to || ""}
+        onChange={(e) =>
+          assignInquiry(inquiry.id, e.target.value)
+        }
+        className="w-full rounded-lg border bg-white p-2 text-sm"
+      >
+        <option value="">Unassigned</option>
+        {agents.map((agent) => (
+          <option key={agent.id} value={agent.id}>
+            {agent.email}
+          </option>
+        ))}
+      </select>
+    </div>
+  )}
+
+</div>
               </div>
             );
           })}
       </div>
-
     </section>
   </main>
 );
