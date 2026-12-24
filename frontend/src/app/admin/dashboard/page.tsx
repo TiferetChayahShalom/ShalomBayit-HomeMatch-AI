@@ -1496,8 +1496,7 @@ if (pdfFile) {
 </div>
       {/* Inquiry Statistics */}
       <div
-        dir="ltr"
-        style={{ direction: "rtl" }}
+        dir="rtl"
         className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6"
 >
         {[
