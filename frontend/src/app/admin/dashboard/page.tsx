@@ -1496,8 +1496,7 @@ if (pdfFile) {
 </div>
       {/* Inquiry Statistics */}
       <div
-        dir="rtl"
-        className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6"
+  className="mb-6 grid grid-cols-2 gap-2 [direction:ltr] sm:grid-cols-3 md:grid-cols-6 md:[direction:rtl]"
 >
         {[
           
