@@ -17,18 +17,28 @@ export default function Home() {
 
 				<div className="mt-12 flex flex-wrap justify-center gap-6">
   <a
-    href="/philippines"
-    className="rounded-lg bg-[#102B29] px-8 py-4 text-white"
-  >
-    :flag-ph: Explore Philippines
-  </a>
+  href="/philippines"
+  className="rounded-lg bg-[#102B29] px-8 py-4 text-white inline-flex items-center gap-2"
+>
+  <img
+    src="https://flagcdn.com/w40/ph.png"
+    alt="Philippines flag"
+    className="h-5 w-7 object-cover"
+  />
+  Explore Philippines
+</a>
 
-  <a
-    href="/israel"
-    className="rounded-lg bg-[#D6B77C] px-8 py-4 text-[#102B29]"
-  >
-    :flag-il: Explore Israel
-  </a>
+<a
+  href="/israel"
+  className="rounded-lg bg-[#D6B77C] px-8 py-4 text-[#102B29] inline-flex items-center gap-2"
+>
+  <img
+    src="https://flagcdn.com/w40/il.png"
+    alt="Israel flag"
+    className="h-5 w-7 object-cover"
+  />
+  Explore Israel
+</a>
 </div>
 			</section>
 

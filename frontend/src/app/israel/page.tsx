@@ -40,14 +40,25 @@ export default function IsraelPage() {
   return (
     <main className="min-h-screen bg-[#F8F5ED] p-8 text-[#102B29]">
       <div className="mx-auto max-w-6xl">
-        <h1 className="text-3xl font-bold">
-          Israel Properties
-        </h1>
 
-        <p className="mt-4">
-          Discover properties in Israel with ShalomBayit HomeMatch AI.
-        </p>
+  <div className="mb-8 text-center">
 
+  <Link
+    href="/"
+    className="mb-6 inline-block rounded-lg bg-[#102B29] px-5 py-3 text-white hover:bg-[#1B403C]"
+  >
+    ← Back to Home
+  </Link>
+
+  <h1 className="text-3xl font-bold">
+    Israel Properties
+  </h1>
+
+  <p className="mt-4">
+    Discover properties in Israel with ShalomBayit HomeMatch AI.
+  </p>
+
+</div>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {allIsraelProperties.map((property) => (
             <div
