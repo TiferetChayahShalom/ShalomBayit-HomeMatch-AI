@@ -1054,7 +1054,7 @@ async function updatePropertyStatus(
   </button>
 </div>
 
-    <section className="mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden p-4 sm:p-6">
+   <section className="mx-auto w-full min-w-0 max-w-7x1 overflow-x-hidden p-4 sm:p-6">
   {/* PROPERTY APPROVAL - ADMIN ONLY */}
 {userRole === "admin" && (
   <div className="mb-8 rounded-2xl bg-white p-6 shadow-md">
@@ -1496,14 +1496,12 @@ if (pdfFile) {
 </div>
       {/* Inquiry Statistics */}
       <div
-  dir="ltr"
-  className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+        dir="ltr"
+        style={{ direction: "rtl" }}
+        className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6"
 >
         {[
-          {
-            label: "Total Inquiries",
-            count: filteredInquiries.length,
-          },
+          
           {
             label: "New",
             count: filteredInquiries.filter(
@@ -1528,10 +1526,15 @@ if (pdfFile) {
               (i) => i.status === "Closed"
             ).length,
           },
+{
+            label: "Total Inquiries",
+            count: filteredInquiries.length,
+          },
+
         ].map((item) => (
           <div
             key={item.label}
-            className="min-w-0 rounded-xl bg-white p-3 text-center shadow"
+            className="min-w-0 rounded-xl bg-white p-2 text-center shadow"
           >
             <p className="break-words text-xs font-semibold leading-tight sm:text-sm">
               {item.label}
